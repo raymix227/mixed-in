@@ -189,7 +189,13 @@ function embed(url){if(!url)return null;let m=/(?:v=|youtu\.be\/|embed\/|live\/|
 if(/soundcloud\.com\//.test(url))return{kind:'sc',src:()=>`https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&visual=true&auto_play=false`,out:s=>url.split('#')[0]+'#t='+fmt(s/60),name:'SoundCloud'};
 m=/mixcloud\.com(\/[^?#]+)/.exec(url);if(m)return{kind:'mc',src:()=>`https://www.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(m[1])}&hide_cover=1`,out:()=>url,name:'Mixcloud'};return null}
 const libs={};function lib(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
-function realSeek(c,sec,play){const f=document.getElementById('f-'+c.key);if(!f)return;
+function realToggle(c){const f=document.getElementById('f-'+c.key);if(!f)return;const play=!c.playing;
+if(c.e.kind==='yt')f.contentWindow.postMessage(JSON.stringify({event:'command',func:play?'playVideo':'pauseVideo',args:[]}),'*');
+else if(c.e.kind==='sc')lib('https://w.soundcloud.com/player/api.js').then(()=>{const w=SC.Widget(f);play?w.play():w.pause()}).catch(()=>{});
+else lib('https://widget.mixcloud.com/media/js/widgetApi.js').then(()=>{const w=Mixcloud.PlayerWidget(f);w.ready.then(()=>play?w.play():w.pause())}).catch(()=>{});
+c.playing=play;ppLabel(c)}
+function ppLabel(c){const b=document.getElementById('pp-'+c.key);if(b){b.textContent=c.playing?'❚❚ Pause':'▶ Play';b.setAttribute('aria-pressed',c.playing)}}
+function realSeek(c,sec,play){if(play){c.playing=true;ppLabel(c)}const f=document.getElementById('f-'+c.key);if(!f)return;
 if(c.e.kind==='yt'){const p=(func,args)=>f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*');p('seekTo',[sec,true]);if(play)p('playVideo')}
 else if(c.e.kind==='sc')lib('https://w.soundcloud.com/player/api.js').then(()=>{const w=SC.Widget(f);if(play)w.play();setTimeout(()=>w.seekTo(sec*1000),play?400:0)}).catch(()=>{});
 else lib('https://widget.mixcloud.com/media/js/widgetApi.js').then(()=>{const w=Mixcloud.PlayerWidget(f);w.ready.then(()=>{w.seek(sec);if(play)w.play()})}).catch(()=>{})}
@@ -202,6 +208,8 @@ function mkCard(s,i){const r=s.rows,me=r[i],prev=r[i-1],nx=r[i+1];const bpm=song
 const inAt=me.at,outAt=nx?nx.at:null,a=Math.max(prev?prev.at:0,inAt-LEAD*2*bar,0),end=outAt!=null?outAt+BLEND*bar:inAt+BLEND*bar;
 const b=Math.min(r[i+2]?r[i+2].at:s.dur,end+LEAD*bar,s.dur);
 return{key:s.id+'-'+i,s,i,a,b:Math.max(b,inAt+1),inAt,outAt,bpm,bar,t:Math.max(a,inAt-LEAD*bar),playing:false,e:embed(s.url)}}
+const plen=(s,i)=>s.rows[i+1]&&s.rows[i].at!=null?s.rows[i+1].at-s.rows[i].at:null;
+function lenStats(t){const v=t.apps.map(a=>plen(a.s,a.i)).filter(x=>x!=null&&x>0&&x<30);if(!v.length)return null;v.sort((a,b)=>a-b);return{avg:v.reduce((a,b)=>a+b,0)/v.length,min:v[0],max:v[v.length-1],n:v.length}}
 function nowRow(c){let k=0;c.s.rows.forEach((r,j)=>{if(r.at<=c.t)k=j});return c.s.rows[k]}
 function blendAt(c){for(const[at,lab,j]of[[c.inAt,'in',c.i],[c.outAt,'out',c.i+1]]){if(at==null)continue;const x=(c.t-at)/c.bar;if(x>=0&&x<BLEND){const from=songs[c.s.rows[j-1]?.id],to=songs[c.s.rows[j].id];return{lab,bar:Math.floor(x)+1,from,to}}}return null}
 function scrub(c){const W=c.b-c.a,p=x=>Math.max(0,Math.min(100,(x-c.a)/W*100));const meEnd=c.outAt??c.b,L=BLEND*c.bar,ticks=[];
@@ -223,11 +231,11 @@ function saveTags(){try{localStorage.setItem('mixedin-tags',JSON.stringify(TAGS)
 function tagRow(c,j,lab){if(!c.s.rows[j]||!c.s.rows[j-1])return'';const k=tkey(c.s,j),cur=TAGS[k];
 return`<div class="tags"><span class="note">${lab}:</span>${TECH.map(t=>`<button class="tg${cur===t?' on':''}" data-tag="${H(k)}" data-v="${t}" aria-pressed="${cur===t}">${t}</button>`).join('')}</div>`}
 function card(c){const s=c.s,r=s.rows,i=c.i;const tk=(j,lab)=>{const x=r[j];if(!x)return'';const t=songs[x.id];return`<button class="tk${j===i?' me':''}" data-song="${x.id}"><time>${fmt(x.at)}</time><span>${H(t.t)}</span><small>${lab} · ${H(t.a)}</small></button>`};
-return`<article class="card" id="c-${c.key}"><div class="ch"><h3><a href="#set-${s.id}">${H(s.dj)}</a></h3><span>${H(s.title)} · ${fd(s.date)} · ${H(c.e?c.e.name:s.src)}</span></div>
+return`<article class="card" id="c-${c.key}"><div class="ch"><h3><a href="#set-${s.id}">${H(s.dj)}</a></h3><span>${H(s.title)} · ${fd(s.date)} · ${H(c.e?c.e.name:s.src)}${plen(s,i)!=null?` · played ${fmt(plen(s,i))}`:''}</span></div>
 <div class="cb"><div class="pv" id="pv-${c.key}">${player(c)}</div><div class="trk">${tk(i-1,'Before')}${tk(i,'This track')}${tk(i+1,'After')}</div></div>
 <div id="sc-${c.key}">${scrub(c)}</div>
-<div class="acts"><button class="btn pri" data-cue="${c.key}" data-at="${c.inAt-LEAD*c.bar}">▶ Hear the mix in</button>${c.outAt!=null?`<button class="btn" data-cue="${c.key}" data-at="${c.outAt-LEAD*c.bar}">▶ Hear the mix out</button>`:''}${c.e?`<a class="btn" href="${H(c.e.out((c.inAt-LEAD*c.bar)*60))}" target="_blank" rel="noopener">Open on ${c.e.name}</a>`:''}</div></article>`}
-function upd(c){const sc=document.getElementById('sc-'+c.key);if(sc)sc.innerHTML=scrub(c);if(!c.e){const pv=document.getElementById('pv-'+c.key);if(pv)pv.innerHTML=player(c)}}
+<div class="acts"><button class="btn" id="pp-${c.key}" data-pp="${c.key}" aria-pressed="${c.playing}">${c.playing?'❚❚ Pause':'▶ Play'}</button><button class="btn pri" data-cue="${c.key}" data-at="${c.inAt-LEAD*c.bar}">▶ Hear the mix in</button>${c.outAt!=null?`<button class="btn" data-cue="${c.key}" data-at="${c.outAt-LEAD*c.bar}">▶ Hear the mix out</button>`:''}${c.e?`<a class="btn" href="${H(c.e.out((c.inAt-LEAD*c.bar)*60))}" target="_blank" rel="noopener">Open on ${c.e.name}</a>`:''}</div></article>`}
+function upd(c){ppLabel(c);const sc=document.getElementById('sc-'+c.key);if(sc)sc.innerHTML=scrub(c);if(!c.e){const pv=document.getElementById('pv-'+c.key);if(pv)pv.innerHTML=player(c)}}
 function cue(c,at,play){c.t=Math.max(c.a,Math.min(c.b,at));if(c.e){realSeek(c,c.t*60,play);upd(c);return}if(play)setPlay(c,true);else upd(c)}
 function setPlay(c,on){for(const k in cards)if(cards[k]!==c&&cards[k].playing){cards[k].playing=false;upd(cards[k])}c.playing=on;upd(c);clearInterval(ticker);if(on)ticker=setInterval(()=>{c.t+=1/60;if(c.t>=c.b){c.playing=false;clearInterval(ticker)}upd(c)},1000)}
 /* live playhead from the YouTube player: ask each iframe to report its time, then follow it */
@@ -236,7 +244,7 @@ document.addEventListener('load',e=>{const f=e.target;if(f.tagName==='IFRAME'&&f
 window.addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin||'http://x').hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}
 const f=[...document.querySelectorAll('iframe[data-k]')].find(x=>x.contentWindow===e.source);if(!f)return;const c=cards[f.dataset.k];if(!c||!d.info)return;
 if(typeof d.info.currentTime==='number'){c.t=d.info.currentTime/60;const sc=document.getElementById('sc-'+c.key);if(sc)sc.innerHTML=scrub(c)}
-if(typeof d.info.playerState==='number')c.playing=d.info.playerState===1});
+if(typeof d.info.playerState==='number'){c.playing=d.info.playerState===1;ppLabel(c)}});
 /* views */
 const zone=p=>p<.25?0:p<.7?1:2;
 function nightScale(s){const pts=s.apps.filter(a=>a.s.kind!=='Playlist').map(a=>({a,p:a.s.rows[a.i].at/a.s.dur}));const z=[0,0,0];pts.forEach(x=>z[zone(x.p)]++);const used={};
@@ -251,15 +259,15 @@ const pls=s.apps.filter(a=>a.s.kind==='Playlist');const djs=new Set(s.apps.map(a
 const vers=Object.values(songs).filter(o=>o.id!==s.id&&N(o.a)===N(s.a)&&(N(o.t).startsWith(N(s.t))||N(s.t).startsWith(N(o.t))));
 apps.forEach(a=>{const c=mkCard(a.s,a.i);cards[c.key]=c});
 return`<section class="band"><div class="wrap">
-<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} ${s.apps.length===1?'set':'sets'} · ${djs} ${djs===1?'DJ':'DJs'}${s.bpm?` · ${s.bpm} BPM`:''}${s.key?` · ${H(s.key)}`:''}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
+<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} ${s.apps.length===1?'set':'sets'} · ${djs} ${djs===1?'DJ':'DJs'}${(st=>st?` · played for <b>${fmt(st.avg)}</b> on average${st.n>1?` (${fmt(st.min)} to ${fmt(st.max)})`:''}`:'')(lenStats(s))}${s.bpm?` · ${s.bpm} BPM`:''}${s.key?` · ${H(s.key)}`:''}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
 ${nightScale(s)}
 <div class="grid"><div>${Object.values(cards).map(card).join('')||'<div class="empty">No recorded sets match.</div>'}
 ${pls.length&&!pair?`<div class="card"><div class="ch"><h3>Also in playlists</h3></div><div class="pls">${pls.map(a=>`<a class="btn" href="#set-${a.s.id}">${H(a.s.title)} · ${H(a.s.dj)} · #${a.i+1}</a>`).join('')}</div></div>`:''}</div>
 <aside>${commonMixes(s)}</aside></div></div></section>`}
 function homeView(){lastSong=lastSong||HOME;const top=Object.values(songs).filter(t=>t.apps.length>1&&!/^id\b/i.test(t.t)&&!/^id$/i.test(t.a)).sort((a,b)=>b.apps.length-a.apps.length).slice(0,24);
 const recent=[...SETS].filter(s=>s.kind!=='Playlist').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
-return`<section class="band"><div class="wrap"><div class="head"><h1>Most mixed tracks</h1><span class="meta">${SETS.length} sets · ${Object.keys(songs).length} tracks indexed. Tap a track to hear how each DJ brought it in.</span></div>
-<div class="grid"><div class="trk" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${top.map(t=>`<button class="tk" data-song="${t.id}"><time>${t.apps.length} sets</time><span>${H(t.t)}</span><small>${H(t.a)}</small></button>`).join('')||'<div class="empty">Tracks played in more than one set show up here.</div>'}</div>
+return`<section class="band"><div class="wrap"><div class="head"><h1>Most mixed tracks</h1><span class="meta">${SETS.length} sets · ${Object.keys(songs).length} tracks indexed · a track plays for ${(()=>{let n=0,t=0;SETS.forEach(x=>x.rows.forEach((r,i)=>{const l=plen(x,i);if(l!=null&&l>0&&l<30){n++;t+=l}}));return n?fmt(t/n):'?'})()} on average before the next one comes in. Tap a track to hear how each DJ brought it in.</span></div>
+<div class="grid"><div class="trk" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${top.map(t=>`<button class="tk" data-song="${t.id}"><time>${t.apps.length} sets</time><span>${H(t.t)}</span><small>${H(t.a)}${(st=>st?` · avg ${fmt(st.avg)}`:'')(lenStats(t))}</small></button>`).join('')||'<div class="empty">Tracks played in more than one set show up here.</div>'}</div>
 <aside><div class="box"><h2>Latest sets</h2>${recent.map(s=>`<a class="mx" style="text-decoration:none" href="#set-${s.id}"><span class="ar">${H(fd(s.date))}</span><span>${H(s.dj)}</span><em></em><small>${H(s.title)}</small></a>`).join('')}</div></aside></div></div></section>`}
 function setView(id){const s=SETS.find(x=>x.id===id);if(!s)return notFound();
 return`<section class="band"><div class="wrap"><div class="head"><h1>${H(s.title)}</h1><span class="by">${H(s.dj)} · ${fd(s.date)}</span><span class="meta">${s.rows.length} tracks · ${H(s.genre)} · ${H(s.kind)}${s.dur?' · '+fmt(s.dur):''}${s.url?` · <a href="${H(s.url)}" target="_blank" rel="noopener">Original link</a>`:''}</span></div>
@@ -293,7 +301,7 @@ function notFound(){return`<section class="band"><div class="wrap"><div class="e
 /* events */
 function scrubAt(el,x){const c=cards[el.dataset.scrub],r=el.getBoundingClientRect();return c?[c,c.a+(c.b-c.a)*Math.min(1,Math.max(0,(x-r.left)/r.width))]:[]}
 main.addEventListener('click',e=>{const tg=e.target.closest('[data-tag]');if(tg){const k=tg.dataset.tag;TAGS[k]=TAGS[k]===tg.dataset.v?undefined:tg.dataset.v;if(!TAGS[k])delete TAGS[k];saveTags();render();return}const t=e.target.closest('[data-song],[data-pp],[data-cue],[data-pair],[data-go],[data-rm],[data-scrub]');if(!t||e.target.closest('a'))return;const d=t.dataset;
-if(d.pp){const c=cards[d.pp];setPlay(c,!c.playing)}
+if(d.pp){const c=cards[d.pp];if(c.e)realToggle(c);else setPlay(c,!c.playing)}
 else if(d.cue){cue(cards[d.cue],+d.at,true)}
 else if(d.scrub!=null){const[c,at]=scrubAt(t,e.clientX);if(c)cue(c,at,c.playing||!!c.e)}
 else if(d.pair!=null){pair=d.pair||null;render()}
