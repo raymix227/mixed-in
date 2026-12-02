@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-palette="clean">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -142,6 +142,33 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 :root[data-palette=berlin]{--red:#3a1d63;--cue:#ff5fa8;--cueink:#2a0016}
 :root[data-palette=berlin] .z1{background:#d9ccf2;color:#1d0d33}:root[data-palette=berlin] .z2{background:#9b6fe0;color:#fff}:root[data-palette=berlin] .z3{background:#24103f;color:#fff}
 :root[data-palette] .tk.me small{color:inherit;opacity:.8}
+
+/* clean: one dark, quiet palette with a single warm accent */
+:root[data-palette=clean]{color-scheme:dark;--bg:#121110;--ink:#efeae3;--mut:#9a938a;--line:#2a2724;--panel:#1a1816;--red:#e9c46a;--cue:#e9c46a;--cueink:#151006}
+:root[data-palette=clean] body{font-size:15px}
+:root[data-palette=clean] header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+:root[data-palette=clean] .lbl{background:radial-gradient(circle,#121110 0 3px,var(--cue) 4px 8px,#121110 9px 15px);box-shadow:0 0 0 1px var(--line)}
+:root[data-palette=clean] .sbox input{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+:root[data-palette=clean] .sbox input::placeholder{color:var(--mut)}
+:root[data-palette=clean] nav a{color:var(--mut)}
+:root[data-palette=clean] nav a.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-palette=clean] .sample{color:var(--mut);opacity:1}
+:root[data-palette=clean] .btn{background:transparent}
+:root[data-palette=clean] .btn.pri{background:var(--cue);border-color:var(--cue);color:var(--cueink)}
+:root[data-palette=clean] .zones{border:1px solid var(--line)}
+:root[data-palette=clean] .z1{background:#1c1a17;color:var(--ink)}:root[data-palette=clean] .z2{background:#24211d;color:var(--ink)}:root[data-palette=clean] .z3{background:#2e2a25;color:var(--ink)}
+:root[data-palette=clean] .dot{background:var(--cue);border-color:#121110}
+:root[data-palette=clean] .flag{background:var(--ink)}:root[data-palette=clean] .flag span{background:var(--ink);color:#121110}
+:root[data-palette=clean] .head2{background:#fff}
+:root[data-palette=clean] .scrub .bg u{background:repeating-linear-gradient(135deg,#00000066 0 4px,transparent 4px 8px)}
+:root[data-palette=clean] .scrub .bg i.ph{background:#00000055}
+:root[data-palette=clean] .pv{background:#0b0a09}
+:root[data-palette=clean] .sim{background:radial-gradient(circle at 80% 30%,#3a3020,#0b0a09 70%)}
+:root[data-palette=clean] .tk{background:var(--panel)}
+:root[data-palette=clean] .tk.me{background:var(--cue);color:var(--cueink)}
+:root[data-palette=clean] .tk.me small{color:#4a3a10;opacity:1}
+:root[data-palette=clean] .res{box-shadow:0 10px 30px #000a}
+:root[data-palette=clean] tr.hl td{background:#e9c46a22}
 </style>
 </head>
 <body>
