@@ -103,6 +103,7 @@ aside{position:sticky;top:16px}
 .how summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .tg{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.libbar{margin:-6px 0 18px}.libbar select{min-height:44px;border-radius:22px;padding:0 12px;border:1px solid var(--line);background:var(--bg)}
 .tg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .techs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -142,7 +143,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     <input id="q" type="text" autocomplete="off" placeholder="Search a house or techno track" aria-label="Search a track, artist or DJ" role="combobox" aria-expanded="false" aria-controls="res">
     <div id="res" class="res" role="listbox"></div>
    </div>
-   <nav id="nav"><a href="#home" data-v="home">Home</a><a href="#song-1" data-v="song">Track</a><a href="#crate" data-v="crate">My crate</a><a href="#submit" data-v="submit">Add a set</a></nav>
+   <nav id="nav"><a href="#home" data-v="home">Home</a><a href="#song-1" data-v="song">Track</a><a href="#crate" data-v="crate">My library</a><a href="#submit" data-v="submit">Add a set</a></nav>
   </div>
   <p class="sample" id="sample">Prototype with invented sample sets, so the players are silent stand-ins. A set you add with a real YouTube, SoundCloud or Mixcloud link gets its real player.</p>
  </div>
@@ -179,7 +180,7 @@ let mode='go',sel=0,cur=[];
 function showRes(){cur=search(q.value);sel=0;if(!q.value.trim()){res.classList.remove('on');q.setAttribute('aria-expanded','false');return}
 res.innerHTML=cur.length?cur.map((r,i)=>r.type==='song'?`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.t)}</strong><br><small>${H(r.s.a)}</small></span><span class="tag">${r.s.apps.length} ${r.s.apps.length===1?"set":"sets"}</span></button>`:`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.title)}</strong><br><small>${H(r.s.dj)} · ${fd(r.s.date)}</small></span><span class="tag">${H(r.s.kind)}</span></button>`).join(''):`<div class="note" style="padding:14px 16px">No matches in the sample data. Try “harbour”, “coral” or “Halden”.</div>`;
 res.classList.add('on');q.setAttribute('aria-expanded','true')}
-function pick(i){const r=cur[i];if(!r)return;res.classList.remove('on');q.value='';if(mode==='crate'&&r.type==='song'){if(!crate.includes(r.s.id))crate.push(r.s.id);render();return}location.hash=r.type==='song'?'song-'+r.s.id:'set-'+r.s.id}
+function pick(i){const r=cur[i];if(!r)return;res.classList.remove('on');q.value='';if(mode==='crate'&&r.type==='song'){libAdd(r.s.id,LIB.cur);render();return}location.hash=r.type==='song'?'song-'+r.s.id:'set-'+r.s.id}
 q.addEventListener('input',showRes);
 q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,Math.min(cur.length-1,sel+(e.key==='ArrowDown'?1:-1)));[...res.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('sel',i===sel))}else if(e.key==='Enter'){e.preventDefault();pick(sel)}else if(e.key==='Escape')res.classList.remove('on')});
 res.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(+b.dataset.i)});
@@ -259,8 +260,8 @@ const pls=s.apps.filter(a=>a.s.kind==='Playlist');const djs=new Set(s.apps.map(a
 const vers=Object.values(songs).filter(o=>o.id!==s.id&&N(o.a)===N(s.a)&&(N(o.t).startsWith(N(s.t))||N(s.t).startsWith(N(o.t))));
 apps.forEach(a=>{const c=mkCard(a.s,a.i);cards[c.key]=c});
 return`<section class="band"><div class="wrap">
-<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} ${s.apps.length===1?'set':'sets'} · ${djs} ${djs===1?'DJ':'DJs'}${(st=>st?` · played for <b>${fmt(st.avg)}</b> on average${st.n>1?` (${fmt(st.min)} to ${fmt(st.max)})`:''}`:'')(lenStats(s))}${s.bpm?` · ${s.bpm} BPM`:''}${s.key?` · ${H(s.key)}`:''}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
-${nightScale(s)}
+${""}<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} ${s.apps.length===1?'set':'sets'} · ${djs} ${djs===1?'DJ':'DJs'}${(st=>st?` · played for <b>${fmt(st.avg)}</b> on average${st.n>1?` (${fmt(st.min)} to ${fmt(st.max)})`:''}`:'')(lenStats(s))}${s.bpm?` · ${s.bpm} BPM`:''}${s.key?` · ${H(s.key)}`:''}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
+${libButton(id)}${nightScale(s)}
 <div class="grid"><div>${Object.values(cards).map(card).join('')||'<div class="empty">No recorded sets match.</div>'}
 ${pls.length&&!pair?`<div class="card"><div class="ch"><h3>Also in playlists</h3></div><div class="pls">${pls.map(a=>`<a class="btn" href="#set-${a.s.id}">${H(a.s.title)} · ${H(a.s.dj)} · #${a.i+1}</a>`).join('')}</div></div>`:''}</div>
 <aside>${commonMixes(s)}</aside></div></div></section>`}
@@ -275,11 +276,30 @@ return`<section class="band"><div class="wrap"><div class="head"><h1>${H(s.title
 <div class="scroll"><table><thead><tr><th class="n">#</th>${s.kind!=='Playlist'?'<th class="n">Time</th>':''}<th>Track</th><th class="n hide-s">BPM</th><th class="n hide-s">Key</th><th class="n">Sets</th></tr></thead><tbody>
 ${s.rows.map((r,i)=>{const t=songs[r.id];return`<tr data-song="${r.id}" class="${r.id===lastSong?'hl':''}"><td class="n">${i+1}</td>${r.at!=null?`<td class="n">${fmt(r.at)}</td>`:''}<td><strong>${H(t.t)}</strong><br><span class="note">${H(t.a)}</span></td><td class="n hide-s">${t.bpm||''}</td><td class="n hide-s">${H(t.key||'')}</td><td class="n">${t.apps.length}</td></tr>`}).join('')}
 </tbody></table></div></div></section>`}
-function crateView(){const hits=SETS.map(s=>({s,m:s.rows.filter(r=>crate.includes(r.id))})).filter(x=>x.m.length).sort((a,b)=>b.m.length-a.m.length||b.s.date.localeCompare(a.s.date));
-return`<section class="band"><div class="wrap"><div class="head"><h1>My crate</h1><span class="meta">Add tracks with the search box. Sets that played more of them come first.</span></div>
-<div class="pls" style="margin-bottom:14px">${crate.map(id=>`<span class="pill">${H(songs[id].t)}<button data-rm="${id}" aria-label="Remove ${H(songs[id].t)}">×</button></span>`).join('')||'<span class="note">Your crate is empty.</span>'}</div>
-${hits.length?hits.map(({s,m})=>{const b2b=m.some((r,k)=>m[k+1]&&m[k+1].i===r.i+1);return`<article class="card"><div class="ch"><h3><a href="#set-${s.id}">${H(s.dj)}</a></h3><span>${H(s.title)} · ${fd(s.date)}</span><span class="tag">${m.length} of ${crate.length}</span>${b2b?'<span class="tag" style="background:var(--cue);color:var(--cueink)">played back to back</span>':''}</div>
-<div class="pls">${m.map(r=>`<button class="tk me" data-song="${r.id}"><time>${r.at!=null?fmt(r.at):'#'+(r.i+1)}</time><span>${H(songs[r.id].t)}</span></button>`).join('')}</div></article>`}).join(''):'<div class="empty">No sets use these tracks yet.</div>'}
+/* library: saved in this browser. Songs are stored by artist and title so they survive index rebuilds. */
+const LK='mixedin-lib';let LIB={items:[],crates:['Peak time','Warm-up'],cur:''};
+try{const x=JSON.parse(localStorage.getItem(LK)||'null');if(x&&Array.isArray(x.items))LIB=x}catch(e){}
+const saveLib=()=>{try{localStorage.setItem(LK,JSON.stringify(LIB))}catch(e){}};
+const skey=(a,t)=>N(a)+'|'+N(t);
+const libItem=id=>{const s=songs[id];return s&&LIB.items.find(x=>skey(x.a,x.t)===skey(s.a,s.t))};
+function libAdd(id,crate){const s=songs[id];if(!s)return;let it=libItem(id);if(!it){it={a:s.a,t:s.t,crates:[],added:new Date().toISOString().slice(0,10)};LIB.items.unshift(it)}if(crate&&!it.crates.includes(crate))it.crates.push(crate);saveLib()}
+function libDel(k){LIB.items=LIB.items.filter(x=>skey(x.a,x.t)!==k);saveLib()}
+const sidOf=it=>{const k=skey(it.a,it.t);for(const id in songs)if(skey(songs[id].a,songs[id].t)===k)return +id;return null};
+const BUY=[['Beatport',q=>`https://www.beatport.com/search?q=${q}`],['Traxsource',q=>`https://www.traxsource.com/search?term=${q}`],['Bandcamp',q=>`https://bandcamp.com/search?q=${q}`],['Juno',q=>`https://www.junodownload.com/search/?q%5Ball%5D%5B%5D=${q}`]];
+const buyLinks=(a,t)=>{const q=encodeURIComponent((a.split(/,|&| x | feat/i)[0]+' '+t.replace(/\((extended|original)[^)]*\)/i,'')).trim());return BUY.map(([n,f])=>`<a href="${H(f(q))}" target="_blank" rel="noopener">${n}</a>`).join(' · ')};
+function libButton(id){const it=libItem(id);return`<div class="acts libbar"><button class="btn${it?'':' pri'}" data-lib="${id}">${it?'✓ In your library':'＋ Add to library'}</button>
+<select id="libcrate" data-libc="${id}" aria-label="Add to a crate"><option value="">Add to crate…</option>${LIB.crates.map(c=>`<option${it&&it.crates.includes(c)?' disabled':''}>${H(c)}</option>`).join('')}<option value="+">New crate…</option></select>
+${it&&it.crates.length?`<span class="note">In ${it.crates.map(H).join(', ')}</span>`:''}<span class="note">Find it on ${buyLinks(songs[id].a,songs[id].t)}</span></div>`}
+function crateView(){const cur=LIB.cur,items=LIB.items.filter(x=>!cur||x.crates.includes(cur));crate=items.map(sidOf).filter(x=>x!=null);
+const hits=crate.length?SETS.map(s=>({s,m:s.rows.filter(r=>crate.includes(r.id))})).filter(x=>x.m.length>1).sort((a,b)=>b.m.length-a.m.length||b.s.date.localeCompare(a.s.date)).slice(0,15):[];
+return`<section class="band"><div class="wrap"><div class="head"><h1>My library</h1><span class="meta">${LIB.items.length} saved tracks. Add tracks from any track page, or search above to add to ${cur?H(cur):'your library'}. Saved in this browser.</span></div>
+<div class="pls" style="margin-bottom:16px"><button class="btn${!cur?' pri':''}" data-crate="">All tracks (${LIB.items.length})</button>${LIB.crates.map(c=>`<button class="btn${cur===c?' pri':''}" data-crate="${H(c)}">${H(c)} (${LIB.items.filter(x=>x.crates.includes(c)).length})</button>`).join('')}
+<form id="newcrate" class="pls" style="display:flex"><input id="nc" type="text" placeholder="New crate name" aria-label="New crate name" style="width:180px"><button class="btn" type="submit">Add crate</button></form>
+${cur?`<button class="btn" data-delcrate="${H(cur)}">Delete “${H(cur)}”</button>`:''}${items.length?`<button class="btn" id="copylib">Copy as text</button>`:''}</div>
+${items.length?`<div class="scroll"><table><thead><tr><th>Track</th><th class="hide-s">Crates</th><th>Find it on</th><th class="n">Sets</th><th></th></tr></thead><tbody>${items.map(it=>{const id=sidOf(it),k=skey(it.a,it.t);return`<tr ${id?`data-song="${id}"`:''}><td><strong>${H(it.t)}</strong><br><span class="note">${H(it.a)}</span></td>
+<td class="hide-s">${LIB.crates.map(c=>`<button class="tg${it.crates.includes(c)?' on':''}" data-tog="${H(k)}" data-c="${H(c)}">${H(c)}</button>`).join(' ')}</td><td class="note">${buyLinks(it.a,it.t)}</td><td class="n">${id?songs[id].apps.length:0}</td><td><button class="tg" data-del="${H(k)}" aria-label="Remove ${H(it.t)}">Remove</button></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">${cur?`Nothing in ${H(cur)} yet. Search above to add a track here.`:'Your library is empty. Open any track and press Add to library.'}</div>`}
+${hits.length?`<h2 style="margin:28px 0 8px;font-size:26px">Sets that play several of these</h2>`+hits.map(({s,m})=>{const b2b=m.some((r,k)=>m[k+1]&&s.rows.indexOf(m[k+1])===s.rows.indexOf(r)+1);return`<article class="card"><div class="ch"><h3><a href="#set-${s.id}">${H(s.dj)}</a></h3><span>${H(s.title)} · ${fd(s.date)}</span><span class="tag">${m.length} of ${crate.length}</span>${b2b?'<span class="tag" style="background:var(--cue);color:var(--cueink)">played back to back</span>':''}</div>
+<div class="pls">${m.map(r=>`<button class="tk me" data-song="${r.id}"><time>${r.at!=null?fmt(r.at):'#'+(r.i+1)}</time><span>${H(songs[r.id].t)}</span></button>`).join('')}</div></article>`}).join(''):''}
 </div></section>`}
 const EX=`00:00 Ojo Mundo - Ritmo de Agua
 07:30 Vesna - Coral Steps
@@ -300,7 +320,15 @@ SETS.push(s);build();location.hash='set-'+s.id}
 function notFound(){return`<section class="band"><div class="wrap"><div class="empty">That page isn't in the index yet. <a href="#">Back to the start</a>.</div></div></section>`}
 /* events */
 function scrubAt(el,x){const c=cards[el.dataset.scrub],r=el.getBoundingClientRect();return c?[c,c.a+(c.b-c.a)*Math.min(1,Math.max(0,(x-r.left)/r.width))]:[]}
-main.addEventListener('click',e=>{const tg=e.target.closest('[data-tag]');if(tg){const k=tg.dataset.tag;TAGS[k]=TAGS[k]===tg.dataset.v?undefined:tg.dataset.v;if(!TAGS[k])delete TAGS[k];saveTags();render();return}const t=e.target.closest('[data-song],[data-pp],[data-cue],[data-pair],[data-go],[data-rm],[data-scrub]');if(!t||e.target.closest('a'))return;const d=t.dataset;
+main.addEventListener('click',e=>{const L=e.target.closest('[data-lib],[data-crate],[data-tog],[data-del],[data-delcrate],#copylib');if(L){const d=L.dataset;
+if(d.lib){const id=+d.lib;libItem(id)?libDel(skey(songs[id].a,songs[id].t)):libAdd(id)}
+else if(d.crate!=null)LIB.cur=d.crate;
+else if(d.tog){const it=LIB.items.find(x=>skey(x.a,x.t)===d.tog);if(it){it.crates=it.crates.includes(d.c)?it.crates.filter(c=>c!==d.c):[...it.crates,d.c]}}
+else if(d.del)libDel(d.del);
+else if(d.delcrate){LIB.crates=LIB.crates.filter(c=>c!==d.delcrate);LIB.items.forEach(x=>x.crates=x.crates.filter(c=>c!==d.delcrate));LIB.cur=''}
+else if(L.id==='copylib'){const txt=LIB.items.filter(x=>!LIB.cur||x.crates.includes(LIB.cur)).map(x=>x.a+' - '+x.t).join('\n');navigator.clipboard?.writeText(txt).then(()=>{L.textContent='Copied'}).catch(()=>{L.textContent='Copy blocked'});return}
+saveLib();render();return}
+const tg=e.target.closest('[data-tag]');if(tg){const k=tg.dataset.tag;TAGS[k]=TAGS[k]===tg.dataset.v?undefined:tg.dataset.v;if(!TAGS[k])delete TAGS[k];saveTags();render();return}const t=e.target.closest('[data-song],[data-pp],[data-cue],[data-pair],[data-go],[data-rm],[data-scrub]');if(!t||e.target.closest('a'))return;const d=t.dataset;
 if(d.pp){const c=cards[d.pp];if(c.e)realToggle(c);else setPlay(c,!c.playing)}
 else if(d.cue){cue(cards[d.cue],+d.at,true)}
 else if(d.scrub!=null){const[c,at]=scrubAt(t,e.clientX);if(c)cue(c,at,c.playing||!!c.e)}
@@ -310,10 +338,12 @@ else if(d.rm){crate=crate.filter(x=>x!==+d.rm);render()}
 else if(d.song){location.hash='song-'+d.song}});
 main.addEventListener('keydown',e=>{const t=e.target.closest('[data-scrub]');if(!t||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();const c=cards[t.dataset.scrub];cue(c,c.t+(e.key==='ArrowRight'?.5:-.5),c.playing);document.querySelector(`[data-scrub="${c.key}"]`)?.focus()});
 main.addEventListener('input',e=>{if(e.target.id==='f-tl')preview()});
-main.addEventListener('submit',e=>{if(e.target.id==='sf')addSet(e)});
+main.addEventListener('change',e=>{const id=+e.target.dataset.libc;if(!id)return;const c=e.target.value;if(c==='+'){showNew(id,e.target);return}if(c){libAdd(id,c);render()}});
+function showNew(id,sel){const f=document.createElement('form');f.id='newcrate';f.dataset.song=id;f.className='pls';f.style.display='flex';f.innerHTML='<input id="nc" type="text" placeholder="Crate name" aria-label="New crate name" style="width:180px"><button class="btn" type="submit">Create</button>';sel.replaceWith(f);f.querySelector('input').focus()}
+main.addEventListener('submit',e=>{if(e.target.id==='sf')return addSet(e);if(e.target.id==='newcrate'){e.preventDefault();const n=e.target.querySelector('#nc').value.trim().slice(0,40);if(!n)return;if(!LIB.crates.includes(n))LIB.crates.push(n);if(e.target.dataset.song)libAdd(+e.target.dataset.song,n);else LIB.cur=n;saveLib();render()}});
 function render(){const h=location.hash.slice(1)||(REAL?'home':'song-'+HOME);let v='song';
 if(h==='home'){v='home';main.innerHTML=homeView()}else if(h.startsWith('song-'))main.innerHTML=songView(+h.slice(5));else if(h.startsWith('set-')){v='';main.innerHTML=setView(h.slice(4))}else if(h==='crate'){v='crate';main.innerHTML=crateView()}else if(h==='submit'){v='submit';main.innerHTML=submitView();preview()}else main.innerHTML=notFound();
-mode=v==='crate'?'crate':'go';q.placeholder=mode==='crate'?'Add a track to your crate':'Search a house or techno track';
+mode=v==='crate'?'crate':'go';q.placeholder=mode==='crate'?'Add a track to '+(LIB.cur||'your library'):'Search a house or techno track';
 document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v==='song')a.href='#song-'+lastSong})}
 window.addEventListener('hashchange',()=>{pair=null;render();window.scrollTo(0,0)});
 /* load the real index when hosted; the built-in sample data stays as the fallback */
