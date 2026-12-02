@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mixed In</title>
-<meta name="build" content="clean-2">
+<meta name="build" content="streamlined-1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -170,18 +170,63 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 :root[data-palette=clean] .tk.me small{color:#4a3a10;opacity:1}
 :root[data-palette=clean] .res{box-shadow:0 10px 30px #000a}
 :root[data-palette=clean] tr.hl td{background:#e9c46a22}
+
+/* streamlined layout */
+:root[data-palette=clean] .wrap{max-width:1100px}
+.hero,.exs{display:none}
+body[data-view=home] header{padding-block:clamp(48px,9vw,110px) clamp(28px,4vw,48px)}
+body[data-view=home] .top{flex-direction:column;align-items:center;gap:18px}
+body[data-view=home] nav a{min-height:36px;font-size:14px}
+body[data-view=home] .brand{order:0}
+body[data-view=home] .hero{display:block;order:1;text-align:center;font-size:clamp(30px,4.6vw,48px);font-weight:800;margin:0;text-wrap:balance}
+body[data-view=home] .sbox{order:2;width:min(640px,100%);flex:none}
+body[data-view=home] .sbox input{height:60px;font-size:18px;border-radius:30px}
+body[data-view=home] .exs{display:flex;order:3;flex-wrap:wrap;justify-content:center;gap:8px}
+.exs a{font-size:14px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:6px 12px}
+.exs a:hover{color:var(--ink)}
+body[data-view=home] nav{order:4}
+body[data-view=home] .sample{text-align:center}
+body[data-view=page] .sample{display:none}
+body[data-view=home] .top{display:flex}
+.home{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px}
+.lh{font-size:20px;margin:0 0 6px}
+.rank{list-style:none;margin:0;padding:0}
+.rank a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);text-decoration:none;min-height:52px}
+.rank a:hover{background:var(--panel)}
+.rank .n{width:22px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.rank a:not(:has(.n)){grid-template-columns:minmax(0,1fr) auto}
+.rank .tt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .c{text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+body[data-view=page] header{padding-block:14px}
+body[data-view=page] .brand{font-size:26px}
+body[data-view=page] .sbox input{height:46px}
+:root[data-palette=clean] .zones{height:58px}
+:root[data-palette=clean] .zones div{padding:6px 10px;font-size:13px;font-weight:600}
+:root[data-palette=clean] .zones b{font-size:18px}
+:root[data-palette=clean] .dots{bottom:6px;height:20px}
+:root[data-palette=clean] .dot{width:16px;height:16px;margin-left:-8px;border-width:2px}
+:root[data-palette=clean] .box{background:transparent;padding:0 0 0 20px;border-left:1px solid var(--line);border-radius:0}
+:root[data-palette=clean] .trk{gap:0}
+:root[data-palette=clean] .tk{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 6px}
+:root[data-palette=clean] .tk.me{border-radius:8px;border-bottom:0;background:var(--cue)}
+:root[data-palette=clean] .acts a.btn{border:0;text-decoration:underline;color:var(--mut);padding:0 6px}
+:root[data-palette=clean] .ch h3{font-size:20px}
+@media(max-width:800px){.home{grid-template-columns:minmax(0,1fr)}:root[data-palette=clean] .box{border-left:0;padding:0}}
 </style>
 </head>
 <body>
 <header class="band">
  <div class="wrap">
   <div class="top">
-   <a class="brand" href="#song-1"><span class="lbl"></span>Mixed In</a>
+   <a class="brand" href="#home"><span class="lbl"></span>Mixed In</a>
+   <h1 class="hero">Search a track. Hear how DJs mixed it.</h1>
    <div class="sbox">
     <input id="q" type="text" autocomplete="off" placeholder="Search a house or techno track" aria-label="Search a track, artist or DJ" role="combobox" aria-expanded="false" aria-controls="res">
     <div id="res" class="res" role="listbox"></div>
    </div>
-   <nav id="nav"><a href="#home" data-v="home">Home</a><a href="#song-1" data-v="song">Track</a><a href="#crate" data-v="crate">My library</a><a href="#submit" data-v="submit">Add a set</a></nav>
+   <div class="exs" id="exs"></div>
+   <nav id="nav"><a href="#crate" data-v="crate">Library</a><a href="#submit" data-v="submit">Add a set</a></nav>
   </div>
   <p class="sample" id="sample">Prototype with invented sample sets, so the players are silent stand-ins. A set you add with a real YouTube, SoundCloud or Mixcloud link gets its real player.</p>
  </div>
@@ -303,11 +348,13 @@ ${libButton(id)}${nightScale(s)}
 <div class="grid"><div>${Object.values(cards).map(card).join('')||'<div class="empty">No recorded sets match.</div>'}
 ${pls.length&&!pair?`<div class="card"><div class="ch"><h3>Also in playlists</h3></div><div class="pls">${pls.map(a=>`<a class="btn" href="#set-${a.s.id}">${H(a.s.title)} · ${H(a.s.dj)} · #${a.i+1}</a>`).join('')}</div></div>`:''}</div>
 <aside>${commonMixes(s)}</aside></div></div></section>`}
-function homeView(){lastSong=lastSong||HOME;const top=Object.values(songs).filter(t=>t.apps.length>1&&!/^id\b/i.test(t.t)&&!/^id$/i.test(t.a)).sort((a,b)=>b.apps.length-a.apps.length).slice(0,24);
-const recent=[...SETS].filter(s=>s.kind!=='Playlist').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
-return`<section class="band"><div class="wrap"><div class="head"><h1>Most mixed tracks</h1><span class="meta">${SETS.length} sets · ${Object.keys(songs).length} tracks indexed · a track plays for ${(()=>{let n=0,t=0;SETS.forEach(x=>x.rows.forEach((r,i)=>{const l=plen(x,i);if(l!=null&&l>0&&l<30){n++;t+=l}}));return n?fmt(t/n):'?'})()} on average before the next one comes in. Tap a track to hear how each DJ brought it in.</span></div>
-<div class="grid"><div class="trk" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${top.map(t=>`<button class="tk" data-song="${t.id}"><time>${t.apps.length} sets</time><span>${H(t.t)}</span><small>${H(t.a)}${(st=>st?` · avg ${fmt(st.avg)}`:'')(lenStats(t))}</small></button>`).join('')||'<div class="empty">Tracks played in more than one set show up here.</div>'}</div>
-<aside><div class="box"><h2>Latest sets</h2>${recent.map(s=>`<a class="mx" style="text-decoration:none" href="#set-${s.id}"><span class="ar">${H(fd(s.date))}</span><span>${H(s.dj)}</span><em></em><small>${H(s.title)}</small></a>`).join('')}</div></aside></div></div></section>`}
+function homeView(){const top=Object.values(songs).filter(t=>t.apps.length>1&&!/^id\b/i.test(t.t)&&!/^id$/i.test(t.a)).sort((a,b)=>b.apps.length-a.apps.length).slice(0,20);
+const recent=[...SETS].filter(s=>s.kind!=='Playlist').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+document.getElementById('exs').innerHTML=top.slice(0,4).map(t=>`<a href="#song-${t.id}">${H(t.t)}</a>`).join('');
+return`<section class="band"><div class="wrap home">
+<div><h2 class="lh">Most mixed</h2><ol class="rank">${top.map((t,i)=>{const st=lenStats(t);return`<li><a href="#song-${t.id}"><span class="n">${i+1}</span><span class="tt"><b>${H(t.t)}</b><small>${H(t.a)}</small></span><span class="c">${t.apps.length} sets${st?`<small>avg ${fmt(st.avg)}</small>`:''}</span></a></li>`}).join('')}</ol></div>
+<div><h2 class="lh">Latest sets</h2><ol class="rank">${recent.map(s=>`<li><a href="#set-${s.id}"><span class="tt"><b>${H(s.dj)}</b><small>${H(s.title)}</small></span><span class="c">${H(fd(s.date))}</span></a></li>`).join('')}</ol></div>
+</div></section>`}
 function setView(id){const s=SETS.find(x=>x.id===id);if(!s)return notFound();
 return`<section class="band"><div class="wrap"><div class="head"><h1>${H(s.title)}</h1><span class="by">${H(s.dj)} · ${fd(s.date)}</span><span class="meta">${s.rows.length} tracks · ${H(s.genre)} · ${H(s.kind)}${s.dur?' · '+fmt(s.dur):''}${s.url?` · <a href="${H(s.url)}" target="_blank" rel="noopener">Original link</a>`:''}</span></div>
 <p class="note">Tap a track to see every set that played it, cued to the mix.</p>
@@ -379,7 +426,7 @@ main.addEventListener('input',e=>{if(e.target.id==='f-tl')preview()});
 main.addEventListener('change',e=>{const id=+e.target.dataset.libc;if(!id)return;const c=e.target.value;if(c==='+'){showNew(id,e.target);return}if(c){libAdd(id,c);render()}});
 function showNew(id,sel){const f=document.createElement('form');f.id='newcrate';f.dataset.song=id;f.className='pls';f.style.display='flex';f.innerHTML='<input id="nc" type="text" placeholder="Crate name" aria-label="New crate name" style="width:180px"><button class="btn" type="submit">Create</button>';sel.replaceWith(f);f.querySelector('input').focus()}
 main.addEventListener('submit',e=>{if(e.target.id==='sf')return addSet(e);if(e.target.id==='newcrate'){e.preventDefault();const n=e.target.querySelector('#nc').value.trim().slice(0,40);if(!n)return;if(!LIB.crates.includes(n))LIB.crates.push(n);if(e.target.dataset.song)libAdd(+e.target.dataset.song,n);else LIB.cur=n;saveLib();render()}});
-function render(){const h=location.hash.slice(1)||(REAL?'home':'song-'+HOME);let v='song';
+function render(){document.body.dataset.view=(location.hash.slice(1)||(REAL?'home':''))==='home'?'home':'page';const h=location.hash.slice(1)||(REAL?'home':'song-'+HOME);let v='song';
 if(h==='home'){v='home';main.innerHTML=homeView()}else if(h.startsWith('song-'))main.innerHTML=songView(+h.slice(5));else if(h.startsWith('set-')){v='';main.innerHTML=setView(h.slice(4))}else if(h==='crate'){v='crate';main.innerHTML=crateView()}else if(h==='submit'){v='submit';main.innerHTML=submitView();preview()}else main.innerHTML=notFound();
 mode=v==='crate'?'crate':'go';q.placeholder=mode==='crate'?'Add a track to '+(LIB.cur||'your library'):'Search a house or techno track';
 document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v==='song')a.href='#song-'+lastSong})}
