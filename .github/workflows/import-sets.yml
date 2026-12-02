@@ -1,0 +1,38 @@
+name: Import sets
+
+on:
+  schedule:
+    - cron: '17 9 * * *'   # daily, 1:17 AM Pacific
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: import-sets
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test-parse.mjs
+      - name: Import from YouTube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "::warning::Add a YOUTUBE_API_KEY repository secret to import sets."
+            node scripts/build-index.mjs
+          else
+            node scripts/import-youtube.mjs
+          fi
+      - name: Save data
+        run: |
+          git config user.name "mixed-in importer"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "Update set index"
+          git push

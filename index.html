@@ -133,15 +133,15 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
    </div>
    <nav id="nav"><a href="#song-1" data-v="song">Songs</a><a href="#crate" data-v="crate">My crate</a><a href="#submit" data-v="submit">Add a set</a></nav>
   </div>
-  <p class="sample">Prototype with invented sample sets, so the players are silent stand-ins. A set you add with a real YouTube, SoundCloud or Mixcloud link gets its real player.</p>
+  <p class="sample" id="sample">Prototype with invented sample sets, so the players are silent stand-ins. A set you add with a real YouTube, SoundCloud or Mixcloud link gets its real player.</p>
  </div>
 </header>
 <main id="main"></main>
 <footer class="band"><div class="wrap">Mixed In prototype. Playback uses each platform's own embed player, cued to the mix point.</div></footer>
 <script>
 {
-const TR={1:['Velvet Static','Harbour Lights',124,'8A'],2:['Mara Quell','Low Tide Signal',122,'5A'],3:['Kofi Arden','Paper Moons',123,'9A'],4:['Lumen Fold','Saltwater Choir',125,'8A'],5:['The Night Weavers','Carousel Dub',120,'4A'],6:['Ines Toro','Copper Sun',126,'10A'],7:['Halden','Glass Arcade',128,'7A'],8:['Ojo Mundo','Ritmo de Agua',121,'6A'],9:['Sable & Wren','After the Rain',119,'3A'],10:['Pocket Atlas','Northbound',127,'11A'],11:['Rue Calder','Static Bloom',124,'8B'],12:['Yusra Vale','Midnight Ferry',122,'2A'],13:['Dax Morrow','Pressure Garden',130,'7A'],14:['Fenna Brooks','Slow Orbit',118,'4B'],15:['Kito Ramos','Sunday Sermon',123,'9B'],16:['Glasshouse Choir','Ember',125,'10B'],17:['Noor Halim','Desert Radio',120,'5A'],18:['Brother Tamsin','Tape Hiss Love',119,'6B'],19:['Arlo Fenn','Overpass',126,'8A'],20:['Vesna','Coral Steps',124,'9A'],21:['Mira Ode','Second Language',122,'12A'],22:['Quartz Avenue','Neon Psalm',128,'11B'],23:['Juno Abara','Morning Market',120,'7B'],24:['Pale Harbour','Last Train Home',121,'1A'],25:['Teo Lindqvist','Weightless',124,'8A'],26:['Velvet Static','Harbour Lights (Rue Calder Remix)',126,'8A']};
-const SETS=[
+let TR={1:['Velvet Static','Harbour Lights',124,'8A'],2:['Mara Quell','Low Tide Signal',122,'5A'],3:['Kofi Arden','Paper Moons',123,'9A'],4:['Lumen Fold','Saltwater Choir',125,'8A'],5:['The Night Weavers','Carousel Dub',120,'4A'],6:['Ines Toro','Copper Sun',126,'10A'],7:['Halden','Glass Arcade',128,'7A'],8:['Ojo Mundo','Ritmo de Agua',121,'6A'],9:['Sable & Wren','After the Rain',119,'3A'],10:['Pocket Atlas','Northbound',127,'11A'],11:['Rue Calder','Static Bloom',124,'8B'],12:['Yusra Vale','Midnight Ferry',122,'2A'],13:['Dax Morrow','Pressure Garden',130,'7A'],14:['Fenna Brooks','Slow Orbit',118,'4B'],15:['Kito Ramos','Sunday Sermon',123,'9B'],16:['Glasshouse Choir','Ember',125,'10B'],17:['Noor Halim','Desert Radio',120,'5A'],18:['Brother Tamsin','Tape Hiss Love',119,'6B'],19:['Arlo Fenn','Overpass',126,'8A'],20:['Vesna','Coral Steps',124,'9A'],21:['Mira Ode','Second Language',122,'12A'],22:['Quartz Avenue','Neon Psalm',128,'11B'],23:['Juno Abara','Morning Market',120,'7B'],24:['Pale Harbour','Last Train Home',121,'1A'],25:['Teo Lindqvist','Weightless',124,'8A'],26:['Velvet Static','Harbour Lights (Rue Calder Remix)',126,'8A']};
+let SETS=[
 {id:'s1',dj:'Mara Quell',title:'Sunrise session, Pier 9',date:'2026-08-14',kind:'Set',src:'YouTube',dur:120,genre:'Deep house',tl:[9,0,23,6,17,13,8,21,2,29,1,38,20,46,3,54,11,62,4,71,6,80,16,90,24,104]},
 {id:'s2',dj:'Halden',title:'Warehouse, 4am to close',date:'2026-03-02',kind:'Set',src:'SoundCloud',dur:120,genre:'Techno',tl:[19,0,10,9,7,18,13,27,22,36,26,45,6,55,1,64,11,73,4,83,16,94,25,106]},
 {id:'s3',dj:'Okon B',title:'Kaleidoscope Radio, ep. 212',date:'2026-10-20',kind:'Radio',src:'Mixcloud',dur:60,genre:'Deep house',tl:[5,0,18,5,14,10,9,15,21,21,12,27,3,33,1,39,20,45,24,52]},
@@ -161,12 +161,12 @@ function rows(s){const r=[];if(s.kind==='Playlist')s.tl.forEach((id,i)=>r.push({
 function build(){songs={};for(const k in TR){const[a,t,bpm,key]=TR[k];songs[k]={id:+k,a,t,bpm,key,apps:[],n:N(a+' '+t)}}for(const s of SETS){s.rows=rows(s);s.rows.forEach((r,i)=>songs[r.id].apps.push({s,i}))}}
 build();
 const main=document.getElementById('main'),q=document.getElementById('q'),res=document.getElementById('res');
-let crate=[1,4,20],lastSong=1,pair=null,cards={},ticker=null;
+let HOME=1,crate=[1,4,20],lastSong=1,pair=null,cards={},ticker=null;
 /* search */
 function search(term){const t=N(term).split(' ').filter(Boolean);if(!t.length)return[];const out=[];for(const k in songs){const s=songs[k];if(t.every(w=>s.n.includes(w)))out.push({type:'song',s})}for(const s of SETS){const n=N(s.dj+' '+s.title);if(t.every(w=>n.includes(w)))out.push({type:'set',s})}return out.sort((a,b)=>(b.type==='song'?b.s.apps.length:0)-(a.type==='song'?a.s.apps.length:0)).slice(0,12)}
 let mode='go',sel=0,cur=[];
 function showRes(){cur=search(q.value);sel=0;if(!q.value.trim()){res.classList.remove('on');q.setAttribute('aria-expanded','false');return}
-res.innerHTML=cur.length?cur.map((r,i)=>r.type==='song'?`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.t)}</strong><br><small>${H(r.s.a)}</small></span><span class="tag">${r.s.apps.length} sets</span></button>`:`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.title)}</strong><br><small>${H(r.s.dj)} · ${fd(r.s.date)}</small></span><span class="tag">${H(r.s.kind)}</span></button>`).join(''):`<div class="note" style="padding:14px 16px">No matches in the sample data. Try “harbour”, “coral” or “Halden”.</div>`;
+res.innerHTML=cur.length?cur.map((r,i)=>r.type==='song'?`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.t)}</strong><br><small>${H(r.s.a)}</small></span><span class="tag">${r.s.apps.length} ${r.s.apps.length===1?"set":"sets"}</span></button>`:`<button role="option" data-i="${i}" class="${i===sel?'sel':''}"><span style="flex:1"><strong>${H(r.s.title)}</strong><br><small>${H(r.s.dj)} · ${fd(r.s.date)}</small></span><span class="tag">${H(r.s.kind)}</span></button>`).join(''):`<div class="note" style="padding:14px 16px">No matches in the sample data. Try “harbour”, “coral” or “Halden”.</div>`;
 res.classList.add('on');q.setAttribute('aria-expanded','true')}
 function pick(i){const r=cur[i];if(!r)return;res.classList.remove('on');q.value='';if(mode==='crate'&&r.type==='song'){if(!crate.includes(r.s.id))crate.push(r.s.id);render();return}location.hash=r.type==='song'?'song-'+r.s.id:'set-'+r.s.id}
 q.addEventListener('input',showRes);
@@ -174,7 +174,7 @@ q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.pr
 res.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick(+b.dataset.i)});
 document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))res.classList.remove('on')});
 /* embeds */
-function embed(url){if(!url)return null;let m=/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([\w-]{11})/.exec(url);if(m&&/youtu/.test(url))return{kind:'yt',id:m[1],src:s=>`https://www.youtube.com/embed/${m[1]}?start=${Math.floor(s)}&enablejsapi=1&playsinline=1&rel=0`,out:s=>`https://www.youtube.com/watch?v=${m[1]}&t=${Math.floor(s)}s`,name:'YouTube'};
+function embed(url){if(!url)return null;let m=/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/)([\w-]{11})/.exec(url);if(m&&/youtu/.test(url))return{kind:'yt',id:m[1],src:s=>`https://www.youtube.com/embed/${m[1]}?start=${Math.floor(s)}&enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`,out:s=>`https://www.youtube.com/watch?v=${m[1]}&t=${Math.floor(s)}s`,name:'YouTube'};
 if(/soundcloud\.com\//.test(url))return{kind:'sc',src:()=>`https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&visual=true&auto_play=false`,out:s=>url.split('#')[0]+'#t='+fmt(s/60),name:'SoundCloud'};
 m=/mixcloud\.com(\/[^?#]+)/.exec(url);if(m)return{kind:'mc',src:()=>`https://www.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(m[1])}&hide_cover=1`,out:()=>url,name:'Mixcloud'};return null}
 const libs={};function lib(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
@@ -216,7 +216,7 @@ const pls=s.apps.filter(a=>a.s.kind==='Playlist');const djs=new Set(s.apps.map(a
 const vers=Object.values(songs).filter(o=>o.id!==s.id&&N(o.a)===N(s.a)&&(N(o.t).startsWith(N(s.t))||N(s.t).startsWith(N(o.t))));
 apps.forEach(a=>{const c=mkCard(a.s,a.i);cards[c.key]=c});
 return`<section class="band"><div class="wrap">
-<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} sets and playlists · ${djs} DJs · ${s.bpm||'?'} BPM · ${H(s.key||'key unknown')}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
+<div class="head"><h1>${H(s.t)}</h1><span class="by">${H(s.a)}</span><span class="meta">${s.apps.length} ${s.apps.length===1?'set':'sets'} · ${djs} ${djs===1?'DJ':'DJs'}${s.bpm?` · ${s.bpm} BPM`:''}${s.key?` · ${H(s.key)}`:''}${vers.length?` · Other versions: ${vers.map(v=>`<a href="#song-${v.id}">${H(v.t)}</a>`).join(', ')}`:''}</span></div>
 ${nightScale(s)}
 <div class="grid"><div>${Object.values(cards).map(card).join('')||'<div class="empty">No recorded sets match.</div>'}
 ${pls.length&&!pair?`<div class="card"><div class="ch"><h3>Also in playlists</h3></div><div class="pls">${pls.map(a=>`<a class="btn" href="#set-${a.s.id}">${H(a.s.title)} · ${H(a.s.dj)} · #${a.i+1}</a>`).join('')}</div></div>`:''}</div>
@@ -249,7 +249,7 @@ function addSet(e){e.preventDefault();const v=id=>document.getElementById(id).va
 const tl=[];p.forEach(r=>{let id=r.hit?r.hit.id:null;if(!id){id=nextId++;TR[id]=[r.a,r.t,null,null]}tl.push(id,r.at??0)});
 const url=v('f-url'),em=embed(url);const s={id:'u'+(SETS.length+1),dj:v('f-dj'),title:v('f-ti'),date:v('f-da'),kind:'Set',src:em?em.name:'No link',url:/^https:\/\//.test(url)?url:'',dur:Math.ceil(tl[tl.length-1]+7),genre:v('f-ge'),tl};
 SETS.push(s);build();location.hash='set-'+s.id}
-function notFound(){return`<section class="band"><div class="wrap"><div class="empty">That page isn't in the sample data. <a href="#song-1">Go to Harbour Lights</a>.</div></div></section>`}
+function notFound(){return`<section class="band"><div class="wrap"><div class="empty">That page isn't in the index yet. <a href="#">Back to the start</a>.</div></div></section>`}
 /* events */
 function scrubAt(el,x){const c=cards[el.dataset.scrub],r=el.getBoundingClientRect();return c?[c,c.a+(c.b-c.a)*Math.min(1,Math.max(0,(x-r.left)/r.width))]:[]}
 main.addEventListener('click',e=>{const t=e.target.closest('[data-song],[data-pp],[data-cue],[data-pair],[data-go],[data-rm],[data-scrub]');if(!t||e.target.closest('a'))return;const d=t.dataset;
@@ -263,11 +263,17 @@ else if(d.song){location.hash='song-'+d.song}});
 main.addEventListener('keydown',e=>{const t=e.target.closest('[data-scrub]');if(!t||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();const c=cards[t.dataset.scrub];cue(c,c.t+(e.key==='ArrowRight'?.5:-.5),c.playing);document.querySelector(`[data-scrub="${c.key}"]`)?.focus()});
 main.addEventListener('input',e=>{if(e.target.id==='f-tl')preview()});
 main.addEventListener('submit',e=>{if(e.target.id==='sf')addSet(e)});
-function render(){const h=location.hash.slice(1)||'song-1';let v='song';
+function render(){const h=location.hash.slice(1)||'song-'+HOME;let v='song';
 if(h.startsWith('song-'))main.innerHTML=songView(+h.slice(5));else if(h.startsWith('set-')){v='';main.innerHTML=setView(h.slice(4))}else if(h==='crate'){v='crate';main.innerHTML=crateView()}else if(h==='submit'){v='submit';main.innerHTML=submitView();preview()}else main.innerHTML=notFound();
 mode=v==='crate'?'crate':'go';q.placeholder=mode==='crate'?'Add a track to your crate':'Search a house or techno track';
 document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v==='song')a.href='#song-'+lastSong})}
 window.addEventListener('hashchange',()=>{pair=null;render();window.scrollTo(0,0)});
+/* load the real index when hosted; the built-in sample data stays as the fallback */
+fetch('data/index.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d.sets||!d.sets.length)return;
+TR={};d.tracks.forEach(([a,t,bpm,key],i)=>TR[i+1]=[a,t,bpm||null,key||null]);nextId=d.tracks.length+1;SETS=d.sets;build();
+const first=SETS[0].rows;HOME=first[Math.min(3,first.length-1)].id;lastSong=HOME;crate=[];
+document.getElementById('sample').textContent=`Early index: ${SETS.length} sets, ${d.tracks.length} tracks, from tracklists the uploaders published. More sets are imported automatically.`;
+document.querySelectorAll('a[href="#song-1"]').forEach(a=>a.href='#');render()}).catch(()=>{});
 render();
 }
 </script>

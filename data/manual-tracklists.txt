@@ -1,0 +1,77 @@
+# Hand-added sets. Tracklists copied from each video's own YouTube description (official uploads).
+# Block format: header lines, a blank line is not required; "---" ends a set.
+url: https://www.youtube.com/watch?v=5DxOwFPT8TI
+dj: Carlita
+title: Cinecittà, Rome, for Cercle
+date: 2022-09-29
+genre: House
+end: 1:34:34
+00:00 - 03:12 Astra Club - Landing ft Julietta (unreleased)
+03:13 - 08:26 Jasper James & Wallace - Tatacha (unreleased)
+08:27 - 11:42 Mochakk, Joni - Da Fonk (feat. Joni) - [Dub]
+11:43 - 14:54 Radio Slave - Wait A Minute
+14:55 - 19:17 Makree - Came To Groove (Extended Mix)
+19:18 - 23:08 Axel Boman - Nokturn (Grand Finale)
+23:09 - 29:26 The Heartists - Belo Horizonti
+29:27 - 33:33 Sean Finn & DJ Wady & Moondark - Pasilda (CASSIMM Remix)
+33:34 - 38:26 Arno Cost, Norman Doray - Show Luv (Extended Mix)
+38:27 - 41:40 Bertani, Tognarelli - Voulez Vous (Original Mix)
+41:41 - 47:10 DJ Chus - Underwater
+47:11 - 52:19 YouANDme - Ppppp (Diva Mix)
+52:20 - 57:12 Tiga - Mind Dimension (Ben Sterling Remix)
+57:13 - 1:01:53 LP Giobbi - Georgia (Extended) (unreleased)
+1:01:54 - 1:06:29 andhim & Carlita - Nation (unreleased)
+1:06:30 - 1:11:48 Carlita - Bon Trip
+1:11:49 - 1:16:07 Carlita - Cash for Love (unreleased)
+1:16:08 - 1:21:51 Mind Against - ID
+1:21:52 - 1:27:32 Andhim - Nice to meet you
+1:27:33 - 1:34:33 Carlita, DJ Tennis, Alex Metric - Cinecittà (Cercle Records)
+---
+url: https://www.youtube.com/watch?v=CQZYzGO8QlM
+dj: Adriatique
+title: Signal 2108, Alpe d'Huez, for Cercle
+date: 2019-02-14
+genre: Melodic techno
+end: 1:26:52
+0:00 DJ Tennis - Gordon (Atmo Version)
+1:39 Delhia De France, Robot Koch - Tremors: Nemesis (Adriatique Remix)
+7:46 Denis Horvat, Lelah - Noise
+13:33 Toto Chiavetta - Arpeggiator in the Sky
+19:25 Damian Lazarus & The Ancient Moons - All I Need to Get High (Ae:ther Dreaming Dub Remix)
+24:20 Adriatique - Hound
+28:00 Jean-Michel Jarre - IF THE WIND COULD SPEAK (Movement 5) (Tale Of Us Remix)
+31:45 Hunter/Game - Silver (Silence Live Mix)
+36:20 Apir - Emphatic
+40:00 Adriatique - Craft
+46:19 Adriatique - Studies In Dance Theory
+52:15 Agents Of Time - Superia
+56:50 Matthew Dekay - Heimreise
+1:01:38 Marino Canal - Her Perfect Sky
+1:05:38 Yotto - Turn It Around (Ruede Hagelstein's Rise Again Remix)
+1:09:50 New Jackson - The Night Mail
+1:16:45 ID - ID
+1:23:05 Adriatique - Ray (Reincarnation)
+---
+url: https://www.youtube.com/watch?v=RrKEfwxZwIo
+dj: Tale Of Us
+title: Paris-Charles de Gaulle Airport, for Cercle
+date: 2018-07-05
+genre: Melodic techno
+end: 1:28:24
+00:00 Dream Catcher - Architectura
+02:35 Aether - Raven
+07:21 Brian Cid - Petalos Sole
+12:09 Robot - Opto
+16:41 Remcord - Koto
+20:56 Three Words max - The Drifter
+25:53 Save - Yallec
+28:20 Fideles - Midnight Rembler
+34:06 Justin Cowley - The Kitchen
+39:59 Scuba & SCB - Test Tubes
+44:40 Leeroy Thornhill & Max Lyazgin & Hugobeat & Sevenever - Do Me A Favor (Haze-M Dub)
+49:34 Portishead - SOS (Johannes Brecht Remix)
+56:06 Trilucid - Endless Moment (Martin Roth Remix)
+1:00:46 Patrice Bäumel - Roar (Adana Twins Remix)
+1:11:27 LA Dub Corp - Nearly Africa
+1:16:16 Sascha Funke - Surumu
+1:20:34 Mathame - Nothing Around Us (Tale Of Us Remix)
