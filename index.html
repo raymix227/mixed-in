@@ -132,6 +132,16 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:640px){.cb{grid-template-columns:minmax(0,1fr)}.brand{font-size:28px}.zones b{font-size:18px}.zones div{padding:6px 8px;font-size:12px}.zones{height:96px}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){.playing .eq i{animation:none;height:70%}.dot:hover{transform:none}}
+
+/* palettes: set data-palette on <html> */
+:root[data-palette=warehouse]{--red:#26272b;--cue:#ff6a1a;--cueink:#1a0a00}
+:root[data-palette=warehouse] .z1{background:#ffd2b3;color:#2a1200}:root[data-palette=warehouse] .z2{background:#ff8a4c;color:#2a1200}:root[data-palette=warehouse] .z3{background:#3a3b40;color:#fff}
+:root[data-palette=warehouse] nav a.on{color:#26272b}
+:root[data-palette=sunrise]{--red:#0e6b6b;--cue:#ffb347;--cueink:#2a1700}
+:root[data-palette=sunrise] .z1{background:#ffe3b0;color:#2a1700}:root[data-palette=sunrise] .z2{background:#ff8f6b;color:#2a0d05}:root[data-palette=sunrise] .z3{background:#0b4f5c;color:#fff}
+:root[data-palette=berlin]{--red:#3a1d63;--cue:#ff5fa8;--cueink:#2a0016}
+:root[data-palette=berlin] .z1{background:#d9ccf2;color:#1d0d33}:root[data-palette=berlin] .z2{background:#9b6fe0;color:#fff}:root[data-palette=berlin] .z3{background:#24103f;color:#fff}
+:root[data-palette] .tk.me small{color:inherit;opacity:.8}
 </style>
 </head>
 <body>
