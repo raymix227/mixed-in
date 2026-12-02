@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
     <input id="q" type="text" autocomplete="off" placeholder="Search a house or techno track" aria-label="Search a track, artist or DJ" role="combobox" aria-expanded="false" aria-controls="res">
     <div id="res" class="res" role="listbox"></div>
    </div>
-   <nav id="nav"><a href="#song-1" data-v="song">Songs</a><a href="#crate" data-v="crate">My crate</a><a href="#submit" data-v="submit">Add a set</a></nav>
+   <nav id="nav"><a href="#home" data-v="home">Home</a><a href="#song-1" data-v="song">Track</a><a href="#crate" data-v="crate">My crate</a><a href="#submit" data-v="submit">Add a set</a></nav>
   </div>
   <p class="sample" id="sample">Prototype with invented sample sets, so the players are silent stand-ins. A set you add with a real YouTube, SoundCloud or Mixcloud link gets its real player.</p>
  </div>
@@ -161,7 +161,7 @@ function rows(s){const r=[];if(s.kind==='Playlist')s.tl.forEach((id,i)=>r.push({
 function build(){songs={};for(const k in TR){const[a,t,bpm,key]=TR[k];songs[k]={id:+k,a,t,bpm,key,apps:[],n:N(a+' '+t)}}for(const s of SETS){s.rows=rows(s);s.rows.forEach((r,i)=>songs[r.id].apps.push({s,i}))}}
 build();
 const main=document.getElementById('main'),q=document.getElementById('q'),res=document.getElementById('res');
-let HOME=1,crate=[1,4,20],lastSong=1,pair=null,cards={},ticker=null;
+let REAL=false,HOME=1,crate=[1,4,20],lastSong=1,pair=null,cards={},ticker=null;
 /* search */
 function search(term){const t=N(term).split(' ').filter(Boolean);if(!t.length)return[];const out=[];for(const k in songs){const s=songs[k];if(t.every(w=>s.n.includes(w)))out.push({type:'song',s})}for(const s of SETS){const n=N(s.dj+' '+s.title);if(t.every(w=>n.includes(w)))out.push({type:'set',s})}return out.sort((a,b)=>(b.type==='song'?b.s.apps.length:0)-(a.type==='song'?a.s.apps.length:0)).slice(0,12)}
 let mode='go',sel=0,cur=[];
@@ -206,7 +206,7 @@ function setPlay(c,on){for(const k in cards)if(cards[k]!==c&&cards[k].playing){c
 const zone=p=>p<.25?0:p<.7?1:2;
 function nightScale(s){const pts=s.apps.filter(a=>a.s.kind!=='Playlist').map(a=>({a,p:a.s.rows[a.i].at/a.s.dur}));const z=[0,0,0];pts.forEach(x=>z[zone(x.p)]++);const used={};
 return`<div class="night"><div class="zones"><div class="z1">Warm-up<b>${z[0]}</b></div><div class="z2">Peak time<b>${z[1]}</b></div><div class="z3">Closing<b>${z[2]}</b></div></div><div class="dots">${pts.map(x=>{const b=Math.round(x.p*30);const lift=(used[b]=(used[b]||0)+1)-1;return`<button class="dot" style="left:${Math.min(97,Math.max(3,x.p*100))}%;bottom:${lift*16}px" data-go="c-${x.a.s.id}-${x.a.i}" title="${H(x.a.s.dj)}, ${fmt(x.a.s.rows[x.a.i].at)} into ${fmt(x.a.s.dur)}" aria-label="${H(x.a.s.dj)} at ${fmt(x.a.s.rows[x.a.i].at)}"></button>`}).join('')}</div></div>`}
-function commonMixes(s){const m={};s.apps.forEach(a=>{const r=a.s.rows;[[r[a.i-1],'in'],[r[a.i+1],'out']].forEach(([x,d])=>{if(!x)return;const k=d+x.id;(m[k]=m[k]||{d,id:x.id,djs:[]}).djs.push(a.s.dj)})});
+function commonMixes(s){const m={};s.apps.forEach(a=>{const r=a.s.rows;[[r[a.i-1],'in'],[r[a.i+1],'out']].forEach(([x,d])=>{if(!x||/^id\b/i.test(songs[x.id].t))return;const k=d+x.id;(m[k]=m[k]||{d,id:x.id,djs:[]}).djs.push(a.s.dj)})});
 const list=Object.values(m).sort((a,b)=>b.djs.length-a.djs.length||a.d.localeCompare(b.d)).slice(0,8);
 return`<div class="box"><h2>Common mixes</h2><p class="note" style="margin:0 0 8px">Tracks blended into or out of this one. Tap to see those sets.</p>${list.map(x=>{const k=x.d+x.id;return`<button class="mx${pair===k?' on':''}" data-pair="${k}"><span class="ar">${x.d==='in'?'In from':'Out to'}</span><span>${H(songs[x.id].t)}</span><em>${x.djs.length}</em><small>${H(songs[x.id].a)} · ${H([...new Set(x.djs)].join(', '))}</small></button>`}).join('')}${pair?'<button class="btn" data-pair="" style="margin-top:10px">Show all sets</button>':''}</div>`}
 function songView(id){const s=songs[id];if(!s)return notFound();if(lastSong!==id)pair=null;lastSong=id;cards={};clearInterval(ticker);
@@ -221,6 +221,11 @@ ${nightScale(s)}
 <div class="grid"><div>${Object.values(cards).map(card).join('')||'<div class="empty">No recorded sets match.</div>'}
 ${pls.length&&!pair?`<div class="card"><div class="ch"><h3>Also in playlists</h3></div><div class="pls">${pls.map(a=>`<a class="btn" href="#set-${a.s.id}">${H(a.s.title)} · ${H(a.s.dj)} · #${a.i+1}</a>`).join('')}</div></div>`:''}</div>
 <aside>${commonMixes(s)}</aside></div></div></section>`}
+function homeView(){lastSong=lastSong||HOME;const top=Object.values(songs).filter(t=>t.apps.length>1&&!/^id\b/i.test(t.t)&&!/^id$/i.test(t.a)).sort((a,b)=>b.apps.length-a.apps.length).slice(0,24);
+const recent=[...SETS].filter(s=>s.kind!=='Playlist').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+return`<section class="band"><div class="wrap"><div class="head"><h1>Most mixed tracks</h1><span class="meta">${SETS.length} sets · ${Object.keys(songs).length} tracks indexed. Tap a track to hear how each DJ brought it in.</span></div>
+<div class="grid"><div class="trk" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${top.map(t=>`<button class="tk" data-song="${t.id}"><time>${t.apps.length} sets</time><span>${H(t.t)}</span><small>${H(t.a)}</small></button>`).join('')||'<div class="empty">Tracks played in more than one set show up here.</div>'}</div>
+<aside><div class="box"><h2>Latest sets</h2>${recent.map(s=>`<a class="mx" style="text-decoration:none" href="#set-${s.id}"><span class="ar">${H(fd(s.date))}</span><span>${H(s.dj)}</span><em></em><small>${H(s.title)}</small></a>`).join('')}</div></aside></div></div></section>`}
 function setView(id){const s=SETS.find(x=>x.id===id);if(!s)return notFound();
 return`<section class="band"><div class="wrap"><div class="head"><h1>${H(s.title)}</h1><span class="by">${H(s.dj)} · ${fd(s.date)}</span><span class="meta">${s.rows.length} tracks · ${H(s.genre)} · ${H(s.kind)}${s.dur?' · '+fmt(s.dur):''}${s.url?` · <a href="${H(s.url)}" target="_blank" rel="noopener">Original link</a>`:''}</span></div>
 <p class="note">Tap a track to see every set that played it, cued to the mix.</p>
@@ -263,14 +268,14 @@ else if(d.song){location.hash='song-'+d.song}});
 main.addEventListener('keydown',e=>{const t=e.target.closest('[data-scrub]');if(!t||!/Arrow(Left|Right)/.test(e.key))return;e.preventDefault();const c=cards[t.dataset.scrub];cue(c,c.t+(e.key==='ArrowRight'?.5:-.5),c.playing);document.querySelector(`[data-scrub="${c.key}"]`)?.focus()});
 main.addEventListener('input',e=>{if(e.target.id==='f-tl')preview()});
 main.addEventListener('submit',e=>{if(e.target.id==='sf')addSet(e)});
-function render(){const h=location.hash.slice(1)||'song-'+HOME;let v='song';
-if(h.startsWith('song-'))main.innerHTML=songView(+h.slice(5));else if(h.startsWith('set-')){v='';main.innerHTML=setView(h.slice(4))}else if(h==='crate'){v='crate';main.innerHTML=crateView()}else if(h==='submit'){v='submit';main.innerHTML=submitView();preview()}else main.innerHTML=notFound();
+function render(){const h=location.hash.slice(1)||(REAL?'home':'song-'+HOME);let v='song';
+if(h==='home'){v='home';main.innerHTML=homeView()}else if(h.startsWith('song-'))main.innerHTML=songView(+h.slice(5));else if(h.startsWith('set-')){v='';main.innerHTML=setView(h.slice(4))}else if(h==='crate'){v='crate';main.innerHTML=crateView()}else if(h==='submit'){v='submit';main.innerHTML=submitView();preview()}else main.innerHTML=notFound();
 mode=v==='crate'?'crate':'go';q.placeholder=mode==='crate'?'Add a track to your crate':'Search a house or techno track';
 document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);if(a.dataset.v==='song')a.href='#song-'+lastSong})}
 window.addEventListener('hashchange',()=>{pair=null;render();window.scrollTo(0,0)});
 /* load the real index when hosted; the built-in sample data stays as the fallback */
 fetch('data/index.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d.sets||!d.sets.length)return;
-TR={};d.tracks.forEach(([a,t,bpm,key],i)=>TR[i+1]=[a,t,bpm||null,key||null]);nextId=d.tracks.length+1;SETS=d.sets;build();
+TR={};d.tracks.forEach(([a,t,bpm,key],i)=>TR[i+1]=[a,t,bpm||null,key||null]);nextId=d.tracks.length+1;SETS=d.sets;REAL=true;build();
 const first=SETS[0].rows;HOME=first[Math.min(3,first.length-1)].id;lastSong=HOME;crate=[];
 document.getElementById('sample').textContent=`Early index: ${SETS.length} sets, ${d.tracks.length} tracks, from tracklists the uploaders published. More sets are imported automatically.`;
 document.querySelectorAll('a[href="#song-1"]').forEach(a=>a.href='#');render()}).catch(()=>{});

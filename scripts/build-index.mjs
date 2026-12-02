@@ -1,7 +1,7 @@
 // Merges hand-added sets (data/manual-tracklists.txt) and imported sets (data/youtube.json)
 // into data/index.json, which the site loads.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { parseTracklist, toMinutes } from './lib/parse.mjs';
+import { parseTracklist, toMinutes, guessDj, cleanPart } from './lib/parse.mjs';
 import { buildIndex } from './lib/build.mjs';
 
 const root = new URL('../data/', import.meta.url);
@@ -24,7 +24,11 @@ export function run() {
   const manual = readManual(readFileSync(new URL('manual-tracklists.txt', root), 'utf8'));
   const yt = existsSync(new URL('youtube.json', root)) ? JSON.parse(readFileSync(new URL('youtube.json', root), 'utf8')) : [];
   const seen = new Set(manual.map((s) => s.url));
-  const all = [...manual, ...yt.filter((s) => !seen.has(s.url) && s.tracks?.length >= 4)];
+  const fresh = yt.filter((s) => !seen.has(s.url) && s.tracks?.length >= 4).map((s) => ({
+    ...s, dj: guessDj(s.title, s.channel),
+    tracks: s.tracks.map((t) => ({ ...t, artist: cleanPart(t.artist), title: cleanPart(t.title) })).filter((t) => t.artist && t.title),
+  }));
+  const all = [...manual, ...fresh];
   const index = buildIndex(all);
   writeFileSync(new URL('index.json', root), JSON.stringify(index));
   console.log(`index.json: ${index.sets.length} sets, ${index.tracks.length} tracks`);

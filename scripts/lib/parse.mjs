@@ -19,6 +19,7 @@ export function cleanPart(s) {
     .replace(/\((original|extended)( mix)?\)/gi, '')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/[*_~]+/g, '')
+    .replace(/^\s*(?:=|\+|>|w\/|vs\.?|&)\s*/i, '')   // blend markers: "= Artist", "w/ Artist"
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^[-–—:|.\s]+|[-–—:|.\s]+$/g, '');
@@ -70,15 +71,27 @@ export function isoMinutes(d) {
   return (+m[1] || 0) * 1440 + (+m[2] || 0) * 60 + (+m[3] || 0) + (+m[4] || 0) / 60;
 }
 
-const BRANDS = /^(boiler room|cercle|hor|hör|hör berlin|mixmag|defected|dj mag|be-at\.?tv|beattv|resident advisor|ra|tomorrowland|awakenings|keinemusik|anjunadeep|cercle records|the lot radio|lot radio|rinse fm|nts|kiosk radio|fabric|dekmantel|time warp|stereo|circoloco|ministry of sound|live|dj set|full set)$/i;
+const BRANDS = /^(boiler room.*|cercle|h[oö]r( berlin)?|mixmag.*|defected.*|dj ?mag|be-at\.?tv|beattv|resident advisor|ra|tomorrowland|awakenings|keinemusik|anjunadeep|the lot radio|lot radio|rinse fm|nts|kiosk radio|fabric|dekmantel|time warp|circoloco.*|ministry of sound|creamfields|kappa futurfestival|live|dj set|full set|official)$/i;
+const GENERIC = /\b(house|techno|mix|minimal|session|sessions|presents|episode|podcast|radio|playlist|music|vinyl|stream|festival|edition)\b/i;
+const TAIL = /(?:^|\s+)(?:sunset\s+|sunrise\s+|closing\s+|opening\s+|extended\s+)?(?:live\s*set|liveset|live|dj\s*set|full\s+set|set|b2b\s+set|in the mix)\b.*$/i;
 
 // Best guess at the DJ name from a video title, falling back to the channel.
 export function guessDj(title, channel) {
   const t = title.replace(/\s*[\[(][^\])]*[\])]\s*/g, ' ').trim();
-  const segs = t.split(/\s+(?:@|\||-|–|—|at|live at|b2b set at)\s+|:\s+|\s*\|\s*/i).map((s) => s.trim()).filter(Boolean);
-  for (const s of segs) {
-    if (BRANDS.test(s) || /\b(dj set|live set|mix|full set|stream|episode|ep\.|podcast|\d{4})\b/i.test(s)) continue;
-    if (s.length <= 60) return s;
+  // keep separators so we can skip venues (the part after "@", "at", "from")
+  const parts = t.split(/(\s+(?:@|\||-|–|—|at|live at|live from|from)\s+|:\s+|\s*\|\s*)/i);
+  const segs = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const sep = (parts[i - 1] || '').trim().toLowerCase();
+    segs.push({ s: (parts[i] || '').trim(), venue: /^(@|at|from|live at|live from)$/.test(sep) });
   }
-  return channel || segs[0] || title;
+  for (let { s, venue } of segs) {
+    if (venue || (/^[a-z]/.test(s) && s.split(' ').length > 2)) continue; // a lowercase phrase is a description, not a name
+    s = s.replace(TAIL, '').replace(/\s+(?:(?:melodic|hard|tech|deep|afro|minimal|progressive|peak time|&)\s+)*(?:house|techno)\b.*$/i, '').replace(/\b(19|20)\d{2}\b/g, '').replace(/[,\s]+$/, '').trim();
+    if (/^(melodic|hard|tech|deep|afro|minimal|progressive|peak time|groovy|dark)$/i.test(s)) continue;
+    if (!s || BRANDS.test(s) || GENERIC.test(s) || /^w\/ /i.test(s) || s.length > 50) continue;
+    if (s.split(' ').length > 6) continue;
+    return s;
+  }
+  return channel || segs[0]?.s || title;
 }

@@ -14,7 +14,7 @@ export function buildIndex(rawSets) {
     const tl = [];
     s.tracks.forEach((t, i) => {
       // unidentified tracks stay in the running order but never match across sets
-      const unknown = /^id$/i.test(t.title.trim()) && /^id$/i.test(t.artist.trim());
+      const unknown = /^(id|untitled|unknown)\b/i.test(t.title.trim()) || /^id$/i.test(t.artist.trim()); // unreleased IDs never match across sets
       tl.push(idFor(t.artist, t.title, unknown ? `${s.url}#${i}` : null), Math.round(t.at * 60) / 60);
     });
     const last = s.tracks.length ? s.tracks[s.tracks.length - 1].at : 0;
