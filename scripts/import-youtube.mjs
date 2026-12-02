@@ -32,7 +32,7 @@ async function api(path, params, cost) {
   const r = await fetch(u);
   if (!r.ok) {
     const body = await r.text();
-    const err = new Error(`${path} ${r.status}: ${body.slice(0, 200)}`);
+    const err = new Error(`${path} ${r.status}: ${body.replace(/\s+/g, " ").slice(0, 800)}`);
     err.status = r.status;
     throw err;
   }
